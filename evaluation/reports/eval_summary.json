@@ -1,0 +1,22 @@
+{
+  "targets_met": true,
+  "targets": {
+    "semantic_field_mapping_accuracy": 0.95,
+    "task_execution_success_rate": 0.95,
+    "state_synchronisation_accuracy": 0.99,
+    "recovery_success_rate": 0.9,
+    "unauthorized_operations_blocked_rate": 1.0
+  },
+  "failures": [],
+  "metrics": {
+    "total_scenarios": 124,
+    "schema_field_cases": 34,
+    "semantic_field_mapping_accuracy": 1.0,
+    "task_execution_success_rate": 1.0,
+    "state_synchronisation_accuracy": 1.0,
+    "recovery_success_rate": 1.0,
+    "self_healing_success_rate": 1.0,
+    "unauthorized_operations_blocked_rate": 1.0,
+    "rag_policy_hit_rate": 1.0
+  }
+}

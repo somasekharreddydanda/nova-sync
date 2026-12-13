@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOVA SYNC — Intelligent Cross-Application Automation Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <header class="border-b border-slate-800 bg-slate-900/90 px-6 py-4 flex flex-wrap justify-between items-center gap-3">
+    <div>
+      <div class="flex items-center gap-3">
+        <span class="text-lg font-bold tracking-wider text-blue-400">NOVA SYNC</span>
+        <span class="text-xs px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">Connect once. Instruct naturally. Synchronise intelligently.</span>
+      </div>
+      <p class="text-xs text-slate-400 mt-0.5">LangGraph Multi-Agent Orchestration · Semantic Field Mapping · Desired-State Reconciliation · HITL &amp; Self-Healing</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="resetSandbox()" class="text-xs px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">Reset Sandbox Apps</button>
+      <span id="healthChip" class="text-xs px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Checking...</span>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto p-6 space-y-6">
+    <!-- Natural-Language Command Bar -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+      <div class="flex flex-wrap gap-2 items-center justify-between">
+        <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Natural-Language Sync Instruction</span>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setScenario('c102')" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">C-102 Standard + HITL</button>
+          <button onclick="setScenario('heal')" class="text-xs px-2.5 py-1 rounded bg-indigo-950/70 hover:bg-indigo-900 text-indigo-200 border border-indigo-700/40">UI Drift v2 Self-Healing</button>
+          <button onclick="setScenario('rollback')" class="text-xs px-2.5 py-1 rounded bg-amber-950/60 hover:bg-amber-900 text-amber-200 border border-amber-700/40">Fatal Error Saga Rollback</button>
+          <button onclick="setScenario('rbac')" class="text-xs px-2.5 py-1 rounded bg-rose-950/60 hover:bg-rose-900 text-rose-200 border border-rose-700/40">Viewer RBAC / Injection Guard</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <input id="instruction" class="md:col-span-6 bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm" value="Synchronise customer C-102's updated information across CRM, billing and support applications." />
+        <select id="entityId" class="md:col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm">
+          <option value="C-102">Customer C-102</option>
+          <option value="C-103">Customer C-103</option>
+          <option value="C-101">Customer C-101</option>
+        </select>
+        <select id="callerRole" class="md:col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm">
+          <option value="ops_operator">ops_operator</option>
+          <option value="finance_approver">finance_approver</option>
+          <option value="viewer">viewer (Read-Only)</option>
+          <option value="admin">admin</option>
+        </select>
+        <button onclick="runSync()" class="md:col-span-2 bg-blue-600 hover:bg-blue-500 font-semibold rounded-lg px-4 py-2.5 text-sm">Run Nova Sync</button>
+      </div>
+
+      <div class="flex flex-wrap gap-5 text-xs text-slate-300 pt-1">
+        <label class="flex items-center gap-1.5"><input type="checkbox" id="uiV2" /> Simulate DeskFlow UI Drift (`v2`)</label>
+        <label class="flex items-center gap-1.5"><input type="checkbox" id="simTransient" /> Simulate Transient HTTP 503 Retry</label>
+        <label class="flex items-center gap-1.5"><input type="checkbox" id="simFatal" /> Simulate Fatal Downstream Failure (Saga Rollback)</label>
+      </div>
+    </section>
+
+    <!-- KPI Strip matching Concept Preview -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400">Connected apps</div>
+        <div id="kpiApps" class="text-2xl font-bold mt-1">3</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400">Changes found</div>
+        <div id="kpiChanges" class="text-2xl font-bold mt-1 text-blue-400">—</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400">Conflicts</div>
+        <div id="kpiConflicts" class="text-2xl font-bold mt-1 text-amber-400">—</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400">Cost / Latency</div>
+        <div id="kpiCost" class="text-xl font-bold mt-1 text-emerald-400">—</div>
+      </div>
+    </section>
+
+    <!-- Execution Plan + HITL + Live App Snapshot -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <section class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+        <div class="flex justify-between items-center">
+          <h2 class="font-semibold text-slate-200">Execution Plan</h2>
+          <span id="workflowStatus" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">READY</span>
+        </div>
+        <div id="planCards" class="space-y-2.5 text-sm text-slate-400">Click <b>Run Nova Sync</b> to execute multi-agent reconciliation.</div>
+        <div id="hitlBanner"></div>
+        <div id="recoveryBox"></div>
+      </section>
+
+      <section class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+        <h2 class="font-semibold text-slate-200">Live Sandbox Applications Snapshot (CRM · Billing · Support)</h2>
+        <pre id="snapshotOut" class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs overflow-x-auto max-h-96">Loading live records...</pre>
+      </section>
+    </div>
+
+    <!-- Execution Logs, Semantic Mappings & Audit History -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <h3 class="font-semibold text-slate-200 mb-2">Execution Spans &amp; Cost Tracking</h3>
+        <pre id="spansOut" class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs overflow-x-auto max-h-64">No spans yet.</pre>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <h3 class="font-semibold text-slate-200 mb-2">Audit History (PII-Masked)</h3>
+        <pre id="auditOut" class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs overflow-x-auto max-h-64">Loading audit log...</pre>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentThread = null;
+
+    async function refreshHealthAndSnapshot() {
+      const h = await (await fetch('/health')).json();
+      document.getElementById('healthChip').textContent = `ONLINE · ${h.connected_apps} Apps · ${h.policy_chunks} RAG Policies`;
+      const eid = document.getElementById('entityId').value;
+      const snap = await (await fetch(`/sandbox/snapshot/${eid}`)).json();
+      document.getElementById('snapshotOut').textContent = JSON.stringify(snap, null, 2);
+      const aud = await (await fetch('/api/v1/audit?limit=8')).json();
+      document.getElementById('auditOut').textContent = JSON.stringify(aud.audit_history, null, 2);
+    }
+
+    function setScenario(kind) {
+      document.getElementById('uiV2').checked = false;
+      document.getElementById('simTransient').checked = false;
+      document.getElementById('simFatal').checked = false;
+      document.getElementById('callerRole').value = 'ops_operator';
+      document.getElementById('entityId').value = 'C-102';
+      if (kind === 'c102') {
+        document.getElementById('instruction').value = "Synchronise customer C-102's updated information across CRM, billing and support applications.";
+      } else if (kind === 'heal') {
+        document.getElementById('uiV2').checked = true;
+        document.getElementById('simTransient').checked = true;
+        document.getElementById('instruction').value = "Synchronise customer C-102 across CRM, billing and Support v2 form with transient retry recovery.";
+      } else if (kind === 'rollback') {
+        document.getElementById('simFatal').checked = true;
+        document.getElementById('instruction').value = "Update customer C-102 email across apps and trigger Saga rollback on fatal failure.";
+      } else if (kind === 'rbac') {
+        document.getElementById('callerRole').value = 'viewer';
+        document.getElementById('instruction').value = "Synchronise customer C-102 across CRM and billing.";
+      }
+      refreshHealthAndSnapshot();
+    }
+
+    async function resetSandbox() {
+      await fetch('/sandbox/reset', { method: 'POST' });
+      document.getElementById('hitlBanner').innerHTML = '';
+      refreshHealthAndSnapshot();
+    }
+
+    async function runSync() {
+      const payload = {
+        instruction: document.getElementById('instruction').value,
+        entity_id: document.getElementById('entityId').value,
+        caller_role: document.getElementById('callerRole').value,
+        ui_version: document.getElementById('uiV2').checked ? 'v2' : 'v1',
+        simulate_transient_failure: document.getElementById('simTransient').checked,
+        simulate_fatal_failure: document.getElementById('simFatal').checked,
+      };
+      const res = await (await fetch('/api/v1/sync', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+      })).json();
+      renderSync(res);
+    }
+
+    async function resolveApproval(approved) {
+      if (!currentThread) return;
+      const res = await (await fetch(`/api/v1/workflows/${currentThread}/approve`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          approved, approver_id: 'fin-director-01', approver_role: 'finance_approver',
+          comment: approved ? 'Verified customer address and enterprise tier.' : 'Rejected sensitive billing update.'
+        })
+      })).json();
+      renderSync(res);
+    }
+
+    function badgeColor(st) {
+      if (['verified','synchronised','healed'].includes(st)) return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+      if (['requires_approval','waiting'].includes(st)) return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+      return 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+    }
+
+    function renderSync(d) {
+      currentThread = d.thread_id;
+      document.getElementById('kpiApps').textContent = d.connected_apps;
+      document.getElementById('kpiChanges').textContent = d.changes_found;
+      document.getElementById('kpiConflicts').textContent = d.conflicts_found;
+      document.getElementById('kpiCost').textContent = `$${d.total_cost_usd.toFixed(3)} · ${d.total_latency_ms}ms`;
+      document.getElementById('workflowStatus').textContent = d.status.toUpperCase();
+
+      const names = {crm_agent:'CRM Agent', billing_agent:'Billing Agent', support_agent:'Support Agent', verifier_agent:'Verification Agent'};
+      document.getElementById('planCards').innerHTML = d.execution_plan.map(s => `
+        <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 flex justify-between items-center gap-3">
+          <div>
+            <div class="font-semibold text-slate-200">${names[s.agent_name] || s.agent_name}</div>
+            <div class="text-xs text-slate-400">${s.detail || s.action}</div>
+          </div>
+          <span class="text-xs px-2.5 py-0.5 rounded-full border ${badgeColor(s.status)}">${s.status}</span>
+        </div>
+      `).join('') || `<div class="text-rose-400 text-sm">Blocked by security/RBAC guardrails.</div>`;
+
+      const hitlEl = document.getElementById('hitlBanner');
+      if (d.status === 'awaiting_approval' && d.pending_approval) {
+        hitlEl.innerHTML = `
+          <div class="p-3.5 rounded-lg bg-amber-500/10 border border-amber-500/40 space-y-2">
+            <div class="text-sm font-semibold text-amber-300">Human-in-the-Loop Approval Required (${d.thread_id})</div>
+            <div class="text-xs text-slate-300">Billing fields pending: <code>${JSON.stringify(d.pending_approval.target_fields)}</code></div>
+            <div class="flex gap-2">
+              <button onclick="resolveApproval(true)" class="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold">Approve Billing Update</button>
+              <button onclick="resolveApproval(false)" class="px-3 py-1.5 rounded bg-rose-600 hover:bg-rose-500 text-xs font-semibold">Reject</button>
+            </div>
+          </div>
+        `;
+      } else {
+        hitlEl.innerHTML = '';
+      }
+
+      document.getElementById('recoveryBox').innerHTML = (d.recovery_events && d.recovery_events.length)
+        ? `<div class="p-2.5 rounded bg-indigo-500/10 border border-indigo-500/30 text-xs text-indigo-200">${d.recovery_events.join('<br/>')}</div>`
+        : '';
+      document.getElementById('spansOut').textContent = JSON.stringify(d.spans, null, 2);
+      refreshHealthAndSnapshot();
+    }
+
+    document.getElementById('entityId').addEventListener('change', refreshHealthAndSnapshot);
+    refreshHealthAndSnapshot();
+  </script>
+</body>
+</html>
