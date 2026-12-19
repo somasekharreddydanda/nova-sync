@@ -1,5 +1,12 @@
 # NOVA SYNC
 
+**What happens when one application fails halfway through a multi-system update?**
+
+After setup, run `python -m evaluation.run_eval`. Follow the transient error and rollback cases in the runner, then inspect `evaluation/reports/eval_summary.json`. A retry handles a temporary failure. A rollback compensates for an earlier successful write when a later step fails.
+
+[Read the evaluation code](evaluation/run_eval.py) · [Explore my other AI projects](https://github.com/somasekharreddydanda)
+
+
 **Connect once. Instruct naturally. Synchronise intelligently.**
 
 An enterprise agentic AI and desired-state reconciliation platform that interprets natural-language instructions, discovers heterogeneous application schemas semantically, orchestrates stateful multi-agent workflows across CRM, billing, and support systems, enforces human-in-the-loop approvals, repairs drifted UI form selectors, recovers from failures via Saga compensating rollbacks, and independently verifies final cross-application consistency.
